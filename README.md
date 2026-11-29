@@ -20,7 +20,7 @@ The preview renders the exact CSS shown in the code panel, so what you see is wh
 
 - React 19 + TypeScript, built with Vite, no UI dependencies
 - Vitest + Testing Library
-- Hosted on Cloudflare Pages
+- Hosted on Cloudflare Workers (static assets)
 
 ## Run it locally
 
@@ -47,10 +47,15 @@ npm run dev
 
 ## Deploying
 
-CI runs lint, format check, typecheck, tests and build on every pull request. On merge to `main` it deploys `dist/` to Cloudflare Pages when these are set in the repo settings:
+Hosted on Cloudflare Workers (static assets). `wrangler.jsonc` tells Wrangler to upload `dist/` and to serve `index.html` for unknown paths.
 
-- Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
-- Variable: `CF_PAGES_PROJECT`
+The repo is connected in the Cloudflare dashboard (Workers & Pages → Create → Import a repository) with:
+
+- Build command: `npm run build`
+- Deploy command: `npx wrangler deploy`
+- Environment variable: `NODE_VERSION` = `22`
+
+Every push to `main` deploys; other branches get preview URLs. CI on GitHub runs lint, format check, typecheck, tests and build on every pull request. Its deploy job stays off unless the repo variable `DEPLOY_FROM_ACTIONS` is `true` and the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set.
 
 ## Licence
 

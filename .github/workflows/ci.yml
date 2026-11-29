@@ -34,11 +34,11 @@ jobs:
           retention-days: 7
 
   deploy:
-    # Runs on merge to main once the Cloudflare secrets and the CF_PAGES_PROJECT
-    # variable are set in the repo settings. Pull-request previews come from
-    # Cloudflare Pages itself when the repo is connected there instead.
+    # Off by default: Cloudflare Workers Builds (repo connected in the dashboard)
+    # deploys main and builds previews. To deploy from Actions instead, set the
+    # repo variable DEPLOY_FROM_ACTIONS=true plus the two Cloudflare secrets.
     needs: check
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.CF_PAGES_PROJECT != ''
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_FROM_ACTIONS == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -52,4 +52,4 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=${{ vars.CF_PAGES_PROJECT }} --branch=main
+          command: deploy
